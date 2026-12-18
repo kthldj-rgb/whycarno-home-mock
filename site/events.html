@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이벤트 · 와이카노 시안</title><link rel="stylesheet" href="common.css"><script src="common.js"></script>
+<style>
+.big{display:block;margin:18px 18px 0;border-radius:20px;overflow:hidden;position:relative;aspect-ratio:16/10;background:url(img/town.jpg) center/cover;border:2px solid var(--k)}
+.big .t1{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:27px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55),0 0 2px #000}.big .t1 b{color:var(--y)}
+.big .t2{position:absolute;top:52px;left:0;right:0;text-align:center;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.big .c{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--k);color:var(--y);font-weight:800;font-size:14px;padding:10px 18px;border-radius:12px;white-space:nowrap}
+.steps{display:flex;gap:8px;margin:12px 18px 0}.steps div{flex:1;border:1.5px solid var(--k);border-radius:14px;padding:10px 8px;text-align:center;background:#FFF8D6}
+.steps b{display:block;font-size:12px;color:#555}.steps span{font-weight:900;font-size:14px}
+.ev{display:block;margin:14px 18px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ev .im{aspect-ratio:16/9;background-size:cover;background-position:center;background-color:#111}
+.ev .tx{padding:12px 14px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ev .t{font-weight:800;font-size:15.5px;line-height:1.35}.ev .s{font-size:11px;font-weight:800;background:var(--y);padding:3px 7px;border-radius:6px;white-space:nowrap}
+</style></head><body><div class="app">
+<div class="top"><script>document.write(header({back:true,title:'이벤트',sub:'와이카노만의 특별한 혜택이에요.'}))</script></div>
+<a class="big" href="https://whycarno.co.kr/bucketlist" target="_blank"><div class="t1">새 차 <b>버킷리스트</b></div><div class="t2">3개월 렌트비, 와이카노가 낼게요</div><div class="c">버킷리스트 응모하기 →</div></a>
+<div class="steps"><div><b>1</b><span>100자 사연 쓰기</span></div><div><b>2</b><span>20만원 쿠폰 바로</span></div><div><b>3</b><span>렌트비 300만원</span></div></div>
+<p class="note">1회차 12월 31일(목)까지 · 분기마다 1명 선정 · 응모는 와이카노 홈페이지에서 해요.</p>
+<h2 class="sec">진행 중인 이벤트</h2>
+<div id="list"></div>
+</div>
+<script>
+chrome('',{cta:'견적 내고 혜택 받기'});
+(async()=>{const E=await data('events');
+ $('#list').innerHTML=E.slice(1).map(e=>`<a class="ev" href="${WC+e.href}" target="_blank"><div class="im" style="background-image:url(${e.img})"></div><div class="tx"><div class="t">${e.t}</div><span class="s">${e.st}</span></div></a>`).join('');})();
+</script></body></html>

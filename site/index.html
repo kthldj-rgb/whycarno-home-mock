@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>와이카노 홈 시안 (JH 방식)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root{--y:#FFE500;--k:#111;--g:#f4f4f4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#e9e9e9}
+body{font-family:Pretendard,'Malgun Gothic',sans-serif;color:var(--k);letter-spacing:-.3px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.app{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;position:relative;overflow-x:clip;box-shadow:0 0 30px rgba(0,0,0,.08)}
+/* 헤더 */
+.top{position:sticky;top:0;z-index:20;box-shadow:0 6px 14px rgba(0,0,0,.12);border-radius:0 0 22px 22px}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--k)}
+.logo{font-weight:900;font-size:22px;color:#fff;letter-spacing:-.5px}.logo b{color:var(--y)}
+.hd .btn{background:var(--y);color:var(--k);font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px}
+/* 검색 */
+.search{background:var(--k);border-radius:0 0 22px 22px;padding:6px 18px 18px}
+.tabs{display:flex;background:#2a2a2a;border-radius:14px;padding:4px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:none;padding:10px 0;font:700 14px Pretendard,sans-serif;color:#aaa;border-radius:11px;cursor:pointer}
+.tabs button.on{background:var(--y);color:var(--k)}
+.sbox{display:flex;gap:8px}
+.sbox label{flex:1;background:#fff;border-radius:12px;padding:0 14px;display:flex;align-items:center;gap:8px}
+.sbox label i{flex:0 0 22px;height:22px;border-radius:50%;background:var(--y)}
+.sbox input{border:0;outline:0;width:100%;font:500 15px Pretendard,sans-serif;padding:13px 0}
+.sbox button{border:0;background:var(--y);color:var(--k);font:800 15px Pretendard,sans-serif;border-radius:12px;padding:0 18px;cursor:pointer}
+.budget{display:none;flex-wrap:wrap;gap:8px}
+.budget button{border:1.5px solid #444;background:#1c1c1c;color:#ddd;font:700 14px Pretendard,sans-serif;border-radius:22px;padding:9px 13px;cursor:pointer}
+.budget button.on{background:var(--y);border-color:var(--y);color:var(--k)}
+.search.bud .sbox{display:none}.search.bud .budget{display:flex}
+/* 공통 제목 */
+h2{font-size:21px;font-weight:800;padding:26px 18px 12px;display:flex;justify-content:space-between;align-items:baseline}
+h2 a{font-size:13px;color:#555;font-weight:600}
+/* 주목할 차량 캐러셀 */
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px 6px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.fc{flex:0 0 82%;scroll-snap-align:center;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#fff}
+.fc .im{aspect-ratio:5/4;background-size:cover;background-position:center;position:relative}
+.fc .tag{position:absolute;left:10px;top:10px;background:var(--k);color:var(--y);font-size:12px;font-weight:800;padding:5px 9px;border-radius:8px}
+.fc .tx{padding:12px 14px 14px}
+.fc .nm{font-size:18px;font-weight:800}
+.fc .sub{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:13px;color:#666}
+.fc .sub b{color:var(--k);background:var(--y);padding:2px 7px;border-radius:6px;font-weight:800}
+.dots{display:flex;gap:7px;justify-content:center;margin:12px 0 0}
+.dots i{width:7px;height:7px;border-radius:4px;background:#ccc;transition:.2s}.dots i.on{background:var(--k);width:18px}
+/* 배너 */
+.bn{display:block;margin:20px 18px 0;border-radius:18px;overflow:hidden;position:relative;aspect-ratio:16/10;background:url(img/town.jpg) center/cover}
+.bn .t1{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:27px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55),0 0 2px #000}
+.bn .t1 b{color:var(--y)}
+.bn .t2{position:absolute;top:52px;left:0;right:0;text-align:center;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.bn .bcta{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--k);color:var(--y);font-weight:800;font-size:14px;padding:10px 18px;border-radius:12px;white-space:nowrap}
+/* 옆 탭 */
+.side{position:fixed;top:42%;right:max(0px,calc(50% - 240px));z-index:30;background:var(--y);color:var(--k);font-weight:800;font-size:13px;writing-mode:vertical-rl;padding:14px 8px;border-radius:12px 0 0 12px;border:2px solid var(--k);border-right:0}
+/* 인기 차량 */
+.pop{display:flex;gap:12px;overflow-x:auto;padding:0 18px 4px;scrollbar-width:none}.pop::-webkit-scrollbar{display:none}
+.pc{flex:0 0 170px;border:1px solid #eee;border-radius:16px;overflow:hidden;background:#fff}
+.pc .im{aspect-ratio:4/3;background-size:cover;background-position:center}
+.pc .tx{padding:10px 12px 12px}
+.pc .nm{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .pr{font-size:15px;font-weight:800;margin-top:3px}.pc .pr span{font-size:12px;color:#888;font-weight:600}
+.pc .lk{margin-top:8px;font-size:12px;font-weight:700;background:var(--g);border-radius:8px;padding:7px 0;text-align:center}
+.empty{padding:20px 18px;color:#888;font-size:14px;display:none}
+.note{padding:8px 18px 0;font-size:11px;color:#999}
+/* 만화 */
+.comic{margin:4px 18px 0;background:#FFF8D6;border-radius:20px;padding:16px;border:2px solid var(--k)}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps button{flex:1;border:1.5px solid var(--k);background:#fff;border-radius:10px;padding:7px 0;font:800 13px Pretendard,sans-serif;cursor:pointer}
+.steps button.on{background:var(--y)}
+.comic .lb{font-size:12px;font-weight:800;background:var(--k);color:var(--y);display:inline-block;padding:4px 8px;border-radius:6px}
+.comic h3{font-size:23px;font-weight:900;margin:10px 0 12px;line-height:1.28}
+.comic h3 em{font-style:normal;background:linear-gradient(transparent 55%,var(--y) 55%)}
+.pic{aspect-ratio:16/10;border-radius:14px;background-size:cover;background-position:center;position:relative;border:2px solid var(--k);transition:background-image .2s}
+.bub{position:absolute;right:10px;top:10px;background:#fff;border:2px solid var(--k);border-radius:50%;min-width:84px;min-height:84px;display:flex;align-items:center;justify-content:center;padding:10px;font-weight:900;font-size:14px;text-align:center;line-height:1.2}
+.ans{margin-top:12px;font-size:16px;font-weight:600;line-height:1.5}
+.ans b{font-weight:800}
+.box{margin-top:10px;background:#fff;border:2px solid var(--k);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.box .k{font-size:13px;color:#555;font-weight:700}.box .v{font-size:26px;font-weight:900}.box .v small{font-size:14px}
+.fine{margin-top:8px;font-size:11px;color:#777;line-height:1.45}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button,.nav a{flex:1;text-align:center;border:0;border-radius:12px;padding:12px 0;font:800 14px Pretendard,sans-serif;cursor:pointer}
+.nav .prev{background:#fff;border:1.5px solid var(--k)}.nav .next{background:var(--k);color:var(--y)}
+/* 아티클 */
+.ac{display:flex;gap:12px;overflow-x:auto;padding:0 18px;scrollbar-width:none}.ac::-webkit-scrollbar{display:none}
+.ac a{flex:0 0 78%;border-radius:14px;overflow:hidden;border:1px solid #eee}
+.ac .im{aspect-ratio:8/5;background-size:cover;background-position:center}
+.ac .t{padding:10px 12px;font-size:14px;font-weight:700;line-height:1.35}
+/* 하단 */
+.foot{padding:28px 18px 110px;font-size:12px;color:#888;line-height:1.6}
+.bar{position:fixed;bottom:0;left:0;right:0;z-index:25;max-width:480px;margin:0 auto;padding:12px 18px 16px;background:linear-gradient(rgba(255,255,255,0),#fff 35%)}
+.bar a{display:block;background:var(--k);color:var(--y);text-align:center;font-weight:900;font-size:18px;padding:16px;border-radius:16px}
+.mock{position:fixed;left:10px;bottom:86px;z-index:40;background:#d00;color:#fff;font:700 11px sans-serif;padding:4px 8px;border-radius:6px}
+</style>
+<link rel="stylesheet" href="common.css"><script src="common.js"></script>
+<style>.app{padding-bottom:150px}</style>
+</head>
+<body>
+<div class="app">
+
+<div class="top">
+<header class="hd"><div class="logo">WHYCAR<b>NO.</b></div><a class="btn" href="quote.html">AI 견적내기</a></header>
+
+<section class="search" id="search">
+  <div class="tabs"><button class="on" data-t="name">차량명으로 찾기</button><button data-t="bud">예산으로 찾기</button></div>
+  <form class="sbox" id="sform"><label><i></i><input id="q" placeholder="차량명 입력 · 예: 투싼"></label><button>찾기</button></form>
+  <div class="budget" id="budget">
+    <button data-b="0-17">월 17만원 이하</button><button data-b="17-22">17~22만원</button><button data-b="22-30">22~30만원</button><button data-b="30-999">30만원 이상</button>
+  </div>
+</section>
+</div>
+
+<h2>지금 주목할 차량</h2>
+<div class="car" id="car">
+  <a class="fc" href="vehicle.html?s=hyundai-di-ol-nyu-tussan-hybrid-hybrid"><div class="im" style="background-image:url(img/scene1.jpg);background-position:38% center"><span class="tag">6년 만의 완전변경</span></div><div class="tx"><div class="nm">디 올 뉴 투싼 하이브리드</div><div class="sub">하이브리드 감면 12.31 반출분까지<b>월 18만원~</b></div></div></a>
+  <a class="fc" href="vehicle.html?s=hyundai-di-ol-nyu-abantte"><div class="im" style="background-image:url(img/avante.jpg)"><span class="tag">8세대 신형</span></div><div class="tx"><div class="nm">디 올 뉴 아반떼</div><div class="sub">사회초년생 첫차<b>월 16.2만원~</b></div></div></a>
+  <a class="fc" href="vehicle.html?s=hyundai-deo-nyu-geuraenjeo"><div class="im" style="background-image:url(img/grandeur.jpg)"><span class="tag">부분변경</span></div><div class="tx"><div class="nm">더 뉴 그랜저</div><div class="sub">17인치 화면 · 글레오 AI<b>월 22.7만원~</b></div></div></a>
+</div>
+<div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+
+<a class="bn" href="events.html">
+  <div class="t1">새 차 <b>버킷리스트</b></div>
+  <div class="t2">3개월 렌트비, 와이카노가 낼게요 · 응모만 해도 20만원 쿠폰</div>
+  <div class="bcta">버킷리스트 응모하기 →</div>
+</a>
+
+<h2 id="popTitle">지금 인기 있는 차량 <a href="vehicles.html">전체 차량 보기</a></h2>
+<div class="pop" id="pop"></div>
+<div class="empty" id="empty">조건에 맞는 차가 여기 없어요. <a href="vehicles.html" style="text-decoration:underline">전체 차량에서 찾아보기</a></div>
+<div class="note">36개월 · 선납금 30% · 연 2만km 기준 시작가예요(12월 17일 와이카노 차량 페이지). 조건에 따라 달라져요.</div>
+
+<h2>와이카노 자동차 만화</h2>
+<section class="comic">
+  <div class="steps" id="steps"><button class="on">01</button><button>02</button><button>03</button><button>04</button></div>
+  <span class="lb" id="lb"></span>
+  <h3 id="ttl"></h3>
+  <div class="pic" id="pic"><div class="bub" id="bub"></div></div>
+  <p class="ans" id="ans"></p>
+  <div class="box" id="box"><span class="k" id="bk"></span><span class="v" id="bv"></span></div>
+  <p class="fine" id="fine"></p>
+  <div class="nav"><button class="prev" id="prev">이전</button><button class="next" id="next">다음 질문</button></div>
+</section>
+
+<h2>알고 타면 다릅니다 <a href="articles.html">전체 보기</a></h2>
+<div class="ac">
+  <a href="article.html?s=hybrid-december-vs-january-release"><div class="im" style="background-image:url(img/scene2.jpg)"></div><div class="t">하이브리드 1월 출고면 차값 100만원 더? 12월 출고와 월 납입료 비교</div></a>
+  <a href="article.html?s=long-term-rent-early-termination-fee"><div class="im" style="background-image:url(img/art_termination.webp)"></div><div class="t">장기렌트 중도해지 위약금, 얼마나 나오고 어떻게 줄일까</div></a>
+  <a href="article.html?s=ioniq9-vs-ev9"><div class="im" style="background-image:url(img/art_ioniq9.webp)"></div><div class="t">아이오닉 9 vs EV9, 지금 뭘 타야 할까?</div></a>
+</div>
+
+<div class="foot">와이카노 · 신차 장기렌트 노마진 견적 플랫폼<br>국내 15개 금융사 견적 비교 · 수수료 0원<br>그림은 AI로 만든 일러스트예요. 실제 차량 사양·색상과 다를 수 있어요.</div>
+</div>
+
+
+<script>
+chrome('index.html');
+const CARS=[
+ {n:'스포티지 HEV',s:'kia-seupotiji-hybrid',m:14.6,i:'sportage'},
+ {n:'디 올 뉴 아반떼',s:'hyundai-di-ol-nyu-abantte',m:16.2,i:'avante'},
+ {n:'셀토스',s:'kia-seltos',m:16.6,i:'seltos'},
+ {n:'디 올 뉴 투싼 HEV',s:'hyundai-di-ol-nyu-tussan-hybrid-hybrid',m:18,i:'tucson'},
+ {n:'쏘렌토',s:'kia-sorento',m:18.4,i:'sorento'},
+ {n:'K8 하이브리드',s:'kia-k8-hybrid',m:21.4,i:'k8'},
+ {n:'카니발',s:'kia-carnival',m:22.6,i:'carnival'},
+ {n:'더 뉴 그랜저',s:'hyundai-deo-nyu-geuraenjeo',m:22.7,i:'grandeur'},
+ {n:'EV3',s:'kia-ev3',m:25.3,i:'ev3'},
+ {n:'테슬라 모델 Y',s:'tesla-model-y',m:39.4,i:'modely'}
+];
+const POP=['kia-sorento','kia-seupotiji-hybrid','kia-carnival','hyundai-di-ol-nyu-tussan-hybrid-hybrid','hyundai-deo-nyu-geuraenjeo','kia-k8-hybrid','kia-ev3','tesla-model-y'];
+const pop=document.getElementById('pop'),empty=document.getElementById('empty'),pt=document.getElementById('popTitle');
+function render(list,title){
+  pop.innerHTML=list.map(c=>`<a class="pc" href="vehicle.html?s=${c.s}"><div class="im" style="background-image:url(img/car_${c.i}.webp)"></div><div class="tx"><div class="nm">${c.n}</div><div class="pr">월 ${c.m}만원<span>~</span></div><div class="lk">월 렌트료 확인하기</div></div></a>`).join('');
+  empty.style.display=list.length?'none':'block';
+  pt.firstChild.textContent=title+' ';
+}
+render(POP.map(s=>CARS.find(c=>c.s===s)),'지금 인기 있는 차량');
+// 탭
+const se=document.getElementById('search');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  se.classList.toggle('bud',b.dataset.t==='bud');
+});
+document.getElementById('sform').onsubmit=e=>{e.preventDefault();
+  const q=document.getElementById('q').value.trim().replace(/\s/g,'').toLowerCase();
+  if(!q){render(POP.map(s=>CARS.find(c=>c.s===s)),'지금 인기 있는 차량');return;}
+  render(CARS.filter(c=>c.n.replace(/\s/g,'').toLowerCase().includes(q)),`'${document.getElementById('q').value.trim()}' 검색 결과`);
+  window.scrollTo({top:pt.getBoundingClientRect().top+scrollY-document.querySelector('.top').offsetHeight-8,behavior:'smooth'});
+};
+document.querySelectorAll('#budget button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#budget button').forEach(x=>x.classList.toggle('on',x===b));
+  const [lo,hi]=b.dataset.b.split('-').map(Number);
+  render(CARS.filter(c=>c.m>lo-0.001&&c.m<=hi),b.textContent+' 차량');
+  window.scrollTo({top:pt.getBoundingClientRect().top+scrollY-document.querySelector('.top').offsetHeight-8,behavior:'smooth'});
+});
+// 캐러셀 점
+const car=document.getElementById('car'),dots=[...document.querySelectorAll('#dots i')];
+car.addEventListener('scroll',()=>{const w=car.children[1].offsetLeft-car.children[0].offsetLeft;const i=Math.round(car.scrollLeft/w);dots.forEach((d,j)=>d.classList.toggle('on',j===i));});
+let auto=setInterval(()=>{const w=car.children[1].offsetLeft-car.children[0].offsetLeft;const i=Math.round(car.scrollLeft/w);car.scrollTo({left:((i+1)%3)*w,behavior:'smooth'});},4000);
+car.addEventListener('pointerdown',()=>clearInterval(auto));
+// 만화 (숫자는 와이카노 아티클 '하이브리드 1월 출고면 차값 100만원 더?' 12.16 기준)
+const S=[
+ {lb:'01 / 첫 번째 질문',t:'하이브리드,<br><em>1월에 받으면 더 비싸?</em>',img:'scene1.jpg',bub:'이 차,<br>1월에 받으면?',
+  a:'하이브리드 개별소비세 감면(최대 70만원)이 <b>2026년 12월 31일 반출분까지</b>예요. 1월에 공장을 나오면 교육세·부가세까지 붙어서 세금이 늘어요.',k:'1월 반출 시 늘어나는 세금',v:'약 100<small>만원</small>',f:'12월 16일 기준. 12월 2일 국회를 통과한 조세특례제한법 개정안에 하이브리드 감면 연장은 들어가지 않았어요.'},
+ {lb:'02 / 그러면, 얼마나?',t:'장기렌트면<br><em>한 달에 얼마 차이야?</em>',img:'scene3.jpg',bub:'월 납입료로<br>치면?',
+  a:'차값이 약 100만원 오르면, 선수금을 뺀 70만원을 48개월로 나눈 단순 계산으로 <b>월 약 1.5만원</b>이 늘어나는 셈이에요.',k:'월 납입료 차이 (단순 추정)',v:'월 약 1.5<small>만원</small>',f:'잔존가치·금리·보험료에 따라 실제 차이는 달라져요. 와이카노가 약속하는 금액이 아니에요.'},
+ {lb:'03 / 언제까지?',t:'12월에 계약하면<br><em>되는 거지?</em>',img:'scene2.jpg',bub:'계약일<br>기준이야?',
+  a:'아니요. 기준은 계약일이 아니라 <b>반출일</b>이에요. 국산차는 공장, 수입차는 보세구역에서 나온 날로 정해요. 12월에 계약해도 1월에 공장을 나오면 감면을 못 받아요.',k:'기준 날짜',v:'12.31<small> 반출분</small>',f:'출고 가능 날짜는 차종·트림마다 달라서 견적 받을 때 꼭 확인하세요.'},
+ {lb:'04 / 그럼 지금 뭐부터?',t:'내 조건으로<br><em>바로 비교해 보자</em>',img:'scene1.jpg',bub:'15개 금융사<br>한 번에!',
+  a:'와이카노는 <b>15개 금융사 견적을 한 번에</b> 비교해 드려요. 12월 출고가 가능한 차인지도 같이 확인해 드려요. 수수료는 0원이에요.',k:'견적 비교 수수료',v:'0<small>원</small>',f:'하단 버튼이나 오른쪽 \'상세 견적 요청\'으로 바로 신청할 수 있어요.'}
+];
+let cur=0;const gid=id=>document.getElementById(id);
+function show(i){cur=(i+4)%4;const s=S[cur];
+ gid('lb').textContent=s.lb;gid('ttl').innerHTML=s.t;gid('pic').style.backgroundImage=`url(img/${s.img})`;gid('bub').innerHTML=s.bub;
+ gid('ans').innerHTML=s.a;gid('bk').textContent=s.k;gid('bv').innerHTML=s.v;gid('fine').textContent=s.f;
+ document.querySelectorAll('#steps button').forEach((b,j)=>b.classList.toggle('on',j===cur));
+ gid('next').textContent=cur===3?'처음부터':'다음 질문';
+}
+document.querySelectorAll('#steps button').forEach((b,j)=>b.onclick=()=>show(j));
+gid('prev').onclick=()=>show(cur-1);gid('next').onclick=()=>show(cur+1);
+show(0);
+</script>
+</body>
+</html>

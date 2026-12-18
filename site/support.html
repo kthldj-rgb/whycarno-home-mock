@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고객센터 · 와이카노 시안</title><link rel="stylesheet" href="common.css"><script src="common.js"></script>
+<style>
+.qa{margin:0 18px;border-bottom:1px solid var(--line)}
+.qa button{width:100%;background:none;border:0;text-align:left;padding:16px 0;display:flex;gap:10px;align-items:flex-start;font-size:15.5px;font-weight:800;line-height:1.4;cursor:pointer}
+.qa button b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--y);border:1.5px solid var(--k);display:flex;align-items:center;justify-content:center;font-size:12px}
+.qa button i{margin-left:auto;font-style:normal;transition:.2s}
+.qa .a{display:none;padding:0 0 16px 34px;font-size:14.5px;line-height:1.65;color:#444}
+.qa.open .a{display:block}.qa.open button i{transform:rotate(45deg)}
+.help{margin:22px 18px 0;background:#FFF8D6;border:2px solid var(--k);border-radius:18px;padding:18px}
+.help h3{font-size:19px;font-weight:900}.help p{font-size:14px;color:#555;margin-top:6px}
+.help .bt{display:flex;gap:8px;margin-top:12px}.help .bt a{flex:1;text-align:center;border-radius:12px;padding:12px 0;font-weight:800;font-size:14px;border:1.5px solid var(--k)}.help .bt a.k{background:var(--k);color:var(--y)}
+.links{display:flex;gap:8px;padding:0 18px 16px;flex-wrap:wrap}.links a{background:#1f1f1f;color:#ddd;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700}
+</style></head><body><div class="app">
+<div class="top"><script>document.write(header({title:'고객센터',sub:'자주 묻는 질문을 먼저 확인해 보세요.'}))</script>
+ <div class="links"><a href="events.html">이벤트</a><a href="https://whycarno.co.kr/videos" target="_blank">영상</a><a href="https://whycarno.co.kr/about" target="_blank">회사 소개</a><a href="https://whycarno.co.kr/terms" target="_blank">이용약관</a><a href="https://whycarno.co.kr/privacy" target="_blank">개인정보처리방침</a></div></div>
+<h2 class="sec">자주 묻는 질문</h2>
+<div id="list"></div>
+<div class="help"><h3>원하는 답을 찾지 못하셨나요?</h3><p>문의 남겨 주시면 담당자가 직접 안내해 드려요.</p><div class="bt"><a href="quote.html" class="k">견적 문의하기</a><a href="https://whycarno.co.kr/support" target="_blank">1:1 문의</a></div></div>
+</div>
+<script>
+chrome('support.html',{cta:false});
+(async()=>{const F=await data('faqs');
+ $('#list').innerHTML=F.map((f,i)=>`<div class="qa${i?'':' open'}"><button><b>Q</b><span>${f.q}</span><i>+</i></button><div class="a">${f.a}</div></div>`).join('');
+ $$('.qa button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));})();
+</script></body></html>

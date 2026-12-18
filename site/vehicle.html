@@ -1,0 +1,82 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>차량 상세 · 와이카노 시안</title><link rel="stylesheet" href="common.css"><script src="common.js"></script>
+<style>
+.hero{margin:14px 18px 0;border-radius:20px;overflow:hidden;background:#fff8cc;aspect-ratio:4/3;background-size:cover;background-position:center;position:relative;border:2px solid var(--k)}
+.thumbs{display:flex;gap:8px;padding:10px 18px 0;overflow-x:auto}.thumbs i{flex:0 0 56px;height:42px;border-radius:8px;background-size:cover;background-position:center;border:2px solid transparent;cursor:pointer}.thumbs i.on{border-color:var(--k)}
+.vh{padding:16px 18px 0}.vh .br{font-size:13px;font-weight:800;color:#888}.vh h1{font-size:26px;font-weight:900;margin-top:2px;line-height:1.25}
+.vh .tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.vh .tags span{font-size:12px;font-weight:800;background:var(--g);padding:4px 8px;border-radius:6px}
+.vh .tags span.y{background:var(--y)}
+.res{margin:16px 18px 0;background:var(--k);border-radius:20px;padding:18px;color:#fff;position:sticky;top:72px;z-index:5}
+.res .k{font-size:13px;font-weight:700;color:var(--y)}
+.res .v{font-size:38px;font-weight:900;margin-top:2px;letter-spacing:-1px}.res .v small{font-size:18px}
+.res .s{font-size:13px;color:#bbb;margin-top:4px;line-height:1.5}
+.blk{padding:18px 18px 0}
+.blk .lb{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.blk .lb b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--y);align-items:center;justify-content:center;font-size:12px;border:1.5px solid var(--k)}
+.opt{display:flex;flex-wrap:wrap;gap:8px}
+.opt button{flex:1 1 calc(50% - 8px);border:1.5px solid #ddd;background:#fff;border-radius:12px;padding:11px 10px;text-align:left;cursor:pointer}
+.opt.sm button{flex:1 1 0;text-align:center;padding:11px 4px}
+.opt button .t{font-weight:800;font-size:14px}.opt button .p{font-size:12px;color:#777;margin-top:2px}
+.opt button.on{border-color:var(--k);background:#FFF8D6;box-shadow:inset 0 0 0 1px var(--k)}
+.opt button:disabled{opacity:.35;cursor:not-allowed}
+.sum{margin:18px 18px 0;border:2px solid var(--k);border-radius:16px;overflow:hidden}
+.sum div{display:flex;justify-content:space-between;padding:11px 14px;font-size:14px;border-bottom:1px solid var(--line)}.sum div:last-child{border:0;background:#FFF8D6;font-weight:800}
+.sum span:first-child{color:#666}
+</style></head><body><div class="app">
+<div class="top"><script>document.write(header({back:true}))</script></div>
+<div id="wrap"></div>
+</div>
+<script>
+chrome('vehicles.html',{cta:'이 조건으로 견적 받기',ctaHref:'quote.html'});
+(async()=>{
+ const V=await data('vehicles');const v=V.find(x=>x.slug===qs('s'))||V[0];
+ document.title=v.name+' 장기렌트 · 와이카노 시안';
+ $('.cta a').href='quote.html?s='+v.slug;
+ const A=v.adjust;
+ const parse=n=>{const m=/^(.*?)\s*\(([^()]*)\)\s*$/.exec(n.trim());return m?{g:m[1].trim(),d:m[2].trim()}:{g:n.trim(),d:''};};
+ const trims=v.trims.map((t,i)=>({...t,i,...parse(t.n)}));
+ const grades=[...new Set(trims.map(t=>t.g))];
+ const st={g:trims[0].g,ti:0,term:36,dep:30,gua:0,km:20000,ct:'개인',cr:'HIGH'};
+ const baseFee=(t,term,dep)=>{const p=t.pr.find(p=>p[0]===term&&p[1]===dep&&p[2]===20000)||t.pr.find(p=>p[0]===term&&p[1]===dep);return p?p[3]:0;};
+ const fee=(t,o=st)=>{const b=baseFee(t,o.term,o.dep);if(!b)return 0;return 1000*Math.round((1+(A.km[o.km]??0)/100)/(1+(A.km[20000]??0)/100)*b*(o.ct==='법인'?1+A.corp/100:o.ct==='개인사업자'?1+A.sole/100:1)*(1+(A.credit[o.cr]??0)/100)*(1+(A.guarantee[o.gua]??0)/100)/1000);};
+ const minOf=g=>Math.min(...trims.filter(t=>t.g===g).map(t=>fee(t)).filter(Boolean));
+ $('#wrap').innerHTML=`
+ <div class="hero" id="hero" style="background-image:url(${img(v.imgs[0])})"></div>
+ ${v.imgs.length>1?`<div class="thumbs">${v.imgs.map((u,i)=>`<i class="${i?'':'on'}" data-u="${img(u)}" style="background-image:url(${img(u)})"></i>`).join('')}</div>`:''}
+ <div class="vh"><div class="br">${v.brand} · ${v.brandEn}</div><h1>${v.name}</h1>
+  <div class="tags"><span>${v.cat}</span><span>${v.fuel}</span>${(v.tags||[]).map(t=>`<span class="y">${t}</span>`).join('')}</div></div>
+ <div class="res"><div class="k">예상 월 렌트료</div><div class="v" id="rv"></div><div class="s" id="rs"></div></div>
+ <div class="blk"><div class="lb"><b>1</b>등급 선택</div><div class="opt" id="og"></div></div>
+ <div class="blk" id="bd"><div class="lb"><b>2</b>구동방식 · 승차정원</div><div class="opt" id="od"></div></div>
+ <div class="blk"><div class="lb"><b>3</b>계약기간</div><div class="opt sm" id="oterm"></div></div>
+ <div class="blk"><div class="lb"><b>4</b>선납금 <span style="font-size:12px;color:#888;font-weight:600">계약 때 1회, 돌려받지 않아요</span></div><div class="opt sm" id="odep"></div></div>
+ <div class="blk"><div class="lb"><b>5</b>보증금 <span style="font-size:12px;color:#888;font-weight:600">만기에 돌려받아요</span></div><div class="opt sm" id="ogua"></div></div>
+ <div class="blk"><div class="lb"><b>6</b>연간 주행거리</div><div class="opt sm" id="okm"></div></div>
+ <div class="blk"><div class="lb"><b>7</b>계약 주체 · 신용</div><div class="opt sm" id="oct"></div><div class="opt sm" id="ocr" style="margin-top:8px"></div></div>
+ <div class="sum" id="sum"></div>
+ <p class="note">와이카노 차량 페이지의 조건표와 같은 계산 방식으로 만든 예상 금액이에요(2026년 12월 17일 데이터). 실제 계약 금액은 견적서에서 확정돼요.</p>`;
+ $$('.thumbs i').forEach(t=>t.onclick=()=>{$('#hero').style.backgroundImage=`url(${t.dataset.u})`;$$('.thumbs i').forEach(x=>x.classList.toggle('on',x===t));});
+ const btns=(el,items,key,fmt)=>{el.innerHTML=items.map(([val,t,p])=>`<button data-v="${val}"><div class="t">${t}</div>${p!==undefined?`<div class="p">${p}</div>`:''}</button>`).join('');
+   $$('button',el).forEach(b=>b.onclick=()=>{const val=isNaN(b.dataset.v)?b.dataset.v:Number(b.dataset.v);st[key]=val;if(key==='g'){st.ti=trims.find(t=>t.g===val).i;}draw();});};
+ function draw(){
+  btns($('#og'),grades.map(g=>[g,g,'월 '+man(minOf(g))+'만원~']),'g');
+  const ds=trims.filter(t=>t.g===st.g);
+  $('#bd').style.display=ds.length>1||ds[0].d?'block':'none';
+  btns($('#od'),ds.map(t=>[t.i,t.d||'기본','월 '+man(fee(t))+'만원']),'ti');
+  const t=trims[st.ti];
+  btns($('#oterm'),[36,48,60].map(x=>[x,x+'개월']),'term');
+  btns($('#odep'),[0,10,20,30].map(x=>[x,x+'%']),'dep');
+  btns($('#ogua'),[0,10,20,30].map(x=>[x,x?x+'%':'없음']),'gua');
+  btns($('#okm'),[[10000,'1만km'],[20000,'2만km'],[30000,'3만km'],[0,'무제한']],'km');
+  btns($('#oct'),[['개인','개인'],['개인사업자','개인사업자'],['법인','법인']],'ct');
+  btns($('#ocr'),[['HIGH','신용 우수'],['MID','보통'],['LOW','낮음']],'cr');
+  const mark=(el,val)=>$$('button',el).forEach(b=>b.classList.toggle('on',String(b.dataset.v)===String(val)));
+  mark($('#og'),st.g);mark($('#od'),st.ti);mark($('#oterm'),st.term);mark($('#odep'),st.dep);mark($('#ogua'),st.gua);mark($('#okm'),st.km);mark($('#oct'),st.ct);mark($('#ocr'),st.cr);
+  const f=fee(t);const dep=Math.round(t.p*st.dep/100/10000)*10000;const gua=Math.round(t.p*st.gua/100/10000)*10000;
+  $('#rv').innerHTML=f?`${won(f)}<small>원</small>`:'<small>이 조건은 견적 문의</small>';
+  $('#rs').textContent=`${t.n} · ${st.term}개월 · 선납금 ${st.dep}% · ${st.km?st.km/10000+'만km':'무제한'} · ${st.ct}`;
+  $('#sum').innerHTML=`<div><span>차량 출고가</span><span>${won(t.p/10000)}만원</span></div><div><span>선납금 (계약 때 1회)</span><span>${won(dep/10000)}만원</span></div><div><span>보증금 (만기 환급)</span><span>${gua?won(gua/10000)+'만원':'없음'}</span></div><div><span>${st.term}개월 총 비용 (선납금 + 월 렌트료)</span><span>${f?won((dep+f*st.term)/10000)+'만원':'-'}</span></div>`;
+ }
+ draw();
+})();
+</script></body></html>

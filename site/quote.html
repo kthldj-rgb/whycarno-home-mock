@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>견적 신청 · 와이카노 시안</title><link rel="stylesheet" href="common.css"><script src="common.js"></script>
+<style>
+.pick{display:flex;gap:12px;align-items:center;margin:18px 18px 0;border:2px solid var(--k);border-radius:18px;padding:12px;background:#FFF8D6}
+.pick i{flex:0 0 96px;height:72px;border-radius:12px;background:#fff center/cover}
+.pick .n{font-weight:900;font-size:17px}.pick .p{font-size:13px;color:#555;margin-top:2px}
+.f{padding:16px 18px 0}.f label{display:block;font-size:14px;font-weight:800;margin-bottom:8px}
+.f input,.f select{width:100%;border:1.5px solid #ddd;border-radius:12px;padding:13px 14px;font-size:15px;outline:0;background:#fff}
+.f input:focus,.f select:focus{border-color:var(--k)}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:1.5px solid #ddd;background:#fff;border-radius:12px;padding:12px 0;font-weight:800;font-size:14px;cursor:pointer}.seg button.on{border-color:var(--k);background:var(--y)}
+.agree{display:flex;gap:8px;align-items:flex-start;padding:18px 18px 0;font-size:13px;color:#555;line-height:1.5}
+.agree input{width:20px;height:20px;accent-color:#111;margin-top:1px}
+.promise{margin:18px 18px 0;background:#f7f7f7;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.7;color:#444}
+.promise b{color:var(--k)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+.modal div{background:#fff;border-radius:20px;padding:22px;max-width:380px;width:100%;border:2px solid var(--k)}
+.modal h3{font-size:20px;font-weight:900}.modal p{font-size:14.5px;color:#444;margin-top:8px;line-height:1.6}
+.modal a,.modal button{display:block;width:100%;text-align:center;margin-top:12px;border-radius:12px;padding:13px;font-weight:800;font-size:15px;border:1.5px solid var(--k);background:#fff;cursor:pointer}
+.modal a{background:var(--k);color:var(--y)}
+.err{color:#d00;font-size:12.5px;margin-top:6px;display:none}
+</style></head><body><div class="app">
+<div class="top"><script>document.write(header({back:true,title:'무료 견적 신청',sub:'15개 금융사 견적을 한 번에 비교해 드려요. 수수료 0원.'}))</script></div>
+<div class="pick" id="pick"></div>
+<form id="fm">
+<div class="f"><label>관심 차량</label><select id="car"></select></div>
+<div class="f"><label>계약 기간</label><div class="seg" data-k="term"><button type="button">36개월</button><button type="button" class="on">48개월</button><button type="button">60개월</button></div></div>
+<div class="f"><label>계약 주체</label><div class="seg" data-k="ct"><button type="button" class="on">개인</button><button type="button">개인사업자</button><button type="button">법인</button></div></div>
+<div class="f"><label>이름</label><input id="nm" placeholder="홍길동" autocomplete="off"></div>
+<div class="f"><label>연락처</label><input id="ph" placeholder="010-0000-0000" inputmode="tel" autocomplete="off"><div class="err" id="er">연락처를 확인해 주세요.</div></div>
+<label class="agree"><input type="checkbox" id="ag"><span>개인정보 수집·이용에 동의해요. (자세한 내용은 와이카노 개인정보처리방침을 따라요)</span></label>
+<div class="promise"><b>이런 건 걱정하지 않으셔도 돼요</b><br>· 무분별한 영업 전화 없이 담당자가 1회 연락드려요<br>· 간편 견적 단계에서는 신용 정보에 영향이 없어요<br>· 견적에 나온 금액이 최종 월 납입금이에요</div>
+</form>
+</div>
+<div class="modal" id="md"><div><h3>시안 화면이에요</h3><p>이 페이지는 디자인 시안이라 실제로 접수되지 않아요. 입력하신 내용은 어디에도 저장하거나 보내지 않았어요. 실제 견적은 와이카노 홈페이지에서 신청해 주세요.</p><a href="https://whycarno.co.kr/quote" target="_blank">와이카노에서 실제 견적 신청</a><button id="cl">닫기</button></div></div>
+<script>
+chrome('',{cta:'무료 견적 받기',noSide:true});
+(async()=>{
+ const V=await data('vehicles');const sel=$('#car');
+ sel.innerHTML=V.map(v=>`<option value="${v.slug}">${v.brand} ${v.name} (월 ${man(v.from)}만원~)</option>`).join('');
+ const s=qs('s');if(s)sel.value=s;
+ const show=()=>{const v=V.find(x=>x.slug===sel.value);$('#pick').innerHTML=`<i style="background-image:url(${img(v.imgs[0])})"></i><div><div class="n">${v.name}</div><div class="p">${v.brand} · 월 ${man(v.from)}만원~ (${v.note})</div></div>`;};
+ sel.onchange=show;show();
+ $$('.seg').forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>$$('button',g).forEach(x=>x.classList.toggle('on',x===b))));
+ const cta=$('.cta a');cta.removeAttribute('href');cta.style.cursor='pointer';
+ cta.onclick=e=>{e.preventDefault();const ok=/^01[0-9]-?\d{3,4}-?\d{4}$/.test($('#ph').value.trim());$('#er').style.display=ok?'none':'block';
+   if(!ok){$('#ph').focus();return;} if(!$('#ag').checked){alert('개인정보 수집·이용에 동의해 주세요.');return;}
+   $('#nm').value='';$('#ph').value='';$('#md').style.display='flex';};
+ $('#cl').onclick=()=>$('#md').style.display='none';
+})();
+</script></body></html>
